@@ -22,3 +22,32 @@ test("login fails with wrong password", async ({ page }) => {
     "Username and password do not match",
   );
 });
+
+test("login fails for locked out user", async ({ page }) => {
+  await page.goto("https://www.saucedemo.com/");
+
+  await page.getByPlaceholder("Username").fill("locked_out_user");
+  await page.getByPlaceholder("Password").fill("secret_sauce");
+  await page.getByRole("button", { name: /login/i }).click();
+
+  await expect(page.locator('[data-test="error"]')).toContainText(
+    "Sorry, this user has been locked out.",
+  );
+});
+
+test("logout successfully", async ({ page }) => {
+  await page.goto("https://www.saucedemo.com/");
+  await page.getByPlaceholder("Username").fill("standard_user");
+  await page.getByPlaceholder("Password").fill("secret_sauce");
+  await page.getByRole("button", { name: /login/i }).click();
+
+  // Open menu
+  await page.getByRole("button", { name: "Open Menu" }).click();
+
+  // Click logout
+  await page.getByRole("link", { name: /logout/i }).click();
+
+  // Assert back to login page
+  await expect(page).toHaveURL("https://www.saucedemo.com/");
+  await expect(page).toHaveTitle(/Swag Labs/);
+});
